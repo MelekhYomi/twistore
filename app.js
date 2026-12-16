@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const API = 'https://api.github.com/repos/';
+  const API = 'https://api.github.com/repos/'; // v2
   const GH = 'https://github.com/';
   const $ = (s, r = document) => r.querySelector(s);
 
@@ -258,7 +258,6 @@
     const links = [];
     if (app.links && app.links.web) links.push(['Website', app.links.web]);
     if (app.links && app.links.docs) links.push(['Documentation', app.links.docs]);
-    links.push(['All releases', GH + app.repo + '/releases']);
 
     root.replaceChildren(
       el('section', { class: 'hero' },
