@@ -114,5 +114,5 @@ The function fetches the file with the token, decrypts it in memory, and streams
 
 - Icons live in `icons/` and must be square. `icons/tidyup.svg` is drawn from the app's own launcher icon.
 - `downloads/TidyUp-0.4.0.apk` is a debug build from the TidyUp project and is not in the repository yet. Until it is uploaded (or mapped in `PRIVATE_FILES`), TidyUp's download returns "not available yet". A signed release is preferable for sharing.
-- `MelekhYomi/tidyup` is not public yet, so TidyUp's "Source on GitHub" and docs links will work once the repo exists.
+- `MelekhYomi/tidyup` is not public yet.
 - Colours, spacing, radius and type scale live in `tokens.css`. Dark mode follows the device setting.

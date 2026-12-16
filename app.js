@@ -258,7 +258,7 @@
     const links = [];
     if (app.links && app.links.web) links.push(['Website', app.links.web]);
     if (app.links && app.links.docs) links.push(['Documentation', app.links.docs]);
-    links.push(['Source on GitHub', GH + app.repo], ['All releases', GH + app.repo + '/releases']);
+    links.push(['All releases', GH + app.repo + '/releases']);
 
     root.replaceChildren(
       el('section', { class: 'hero' },
