@@ -1,0 +1,37 @@
+{
+  "apps": [
+    {
+      "id": "rhema-class-timer",
+      "name": "Rhema Class Timer",
+      "tagline": "Class bell timer with recording reminders for every Rhema campus.",
+      "description": "Rhema Class Timer rings the class bell on schedule and reminds the room when it is time to start or stop recording.\nIt is built for campus staff who run classes across Rhema campuses, on a phone in the classroom or a laptop at the desk.",
+      "icon": "icons/rhema-class-timer.svg",
+      "repo": "MelekhYomi/rhema-class-timer",
+      "platforms": ["android", "windows"],
+      "tags": ["timer", "classroom", "recording"],
+      "links": {
+        "docs": "https://github.com/MelekhYomi/rhema-class-timer#readme"
+      }
+    },
+    {
+      "id": "tidyup",
+      "name": "TidyUp",
+      "tagline": "Frees up space by finding duplicates, similar photos and WhatsApp clutter.",
+      "description": "TidyUp scans your phone for duplicate files, similar photos, large files and old WhatsApp media, then helps you clear them out safely.\nNothing is deleted straight away. Files go to a local Trash with Undo and are erased after 30 days. Once you connect your own Google Drive, large files are encrypted on the phone and backed up before they are removed.\nScans stay on your device. Nothing is uploaded unless you choose cloud backup, and your passphrase is never stored.\nThis build needs Android 8.0 or newer. When installing, allow “Install unknown apps”, then grant “All files access” on first launch.",
+      "icon": "icons/tidyup.svg",
+      "repo": "MelekhYomi/tidyup",
+      "platforms": ["android"],
+      "tags": ["cleaner", "storage", "photos", "whatsapp", "privacy"],
+      "links": {
+        "docs": "https://github.com/MelekhYomi/tidyup#readme"
+      },
+      "downloads": {
+        "android": {
+          "url": "downloads/TidyUp-0.4.0.apk",
+          "version": "0.4.0",
+          "size": 43543937
+        }
+      }
+    }
+  ]
+}

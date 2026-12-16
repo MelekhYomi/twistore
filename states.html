@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component states – twiStore</title>
+<meta name="description" content="Loading, error and empty states used across twiStore.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="icons/twistore.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="states">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar__in">
+    <a class="logo" href="index.html" aria-label="twiStore home"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B3FD9"/><stop offset="1" stop-color="#C0507A"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M7 21a9 9 0 0 1 18 0z" fill="#fff"/><rect x="6" y="23.5" width="20" height="2.2" rx="1.1" fill="#fff" opacity=".7"/></svg><span>twiStore</span></a>
+    <form class="search" role="search" action="index.html" method="get">
+      <label class="sr" for="q">Search apps</label>
+      <svg class="ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></g></svg>
+      <input id="q" name="q" type="search" placeholder="Search apps" autocomplete="off">
+    </form>
+    <nav class="topnav" aria-label="Main">
+      <a href="index.html">Apps</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="wrap page">
+  <h1>Component states</h1>
+  <p class="lead">A reference for the states the app shows while it loads and when something is missing. Not linked from the store.</p>
+  <div class="states-grid" style="margin-top:2rem">
+    <section aria-labelledby="s1">
+      <h2 id="s1">Loading skeleton card</h2>
+      <ul class="grid" style="grid-template-columns:minmax(0,1fr)"><li class="card card--skel" aria-hidden="true"><div class="skel skel--icon"></div><div class="card__body"><div class="skel skel--title"></div><div class="skel skel--line"></div><div class="skel skel--line short"></div></div><div class="card__foot"><div class="skel skel--badge"></div><div class="skel skel--badge"></div></div></li></ul>
+      <div class="panel" style="margin-top:1.5rem"><h2>Download</h2><div class="dl-list"><div class="skel skel--btn"></div><div class="skel skel--btn"></div></div></div>
+    </section>
+    <section aria-labelledby="s2">
+      <h2 id="s2">Could not load the latest version</h2>
+      <div class="panel">
+        <h2>Download</h2>
+        <div class="notice" role="note"><span><svg class="ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></g></svg></span><div><strong>Could not load the latest version</strong><p>GitHub did not respond. These buttons open the latest release page, where you can pick the file.</p></div></div>
+        <div class="dl-list"><a class="btn-dl btn-dl--android" href="https://github.com/MelekhYomi/rhema-class-timer/releases/latest" rel="noopener"><span class="btn-dl__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg></span><span class="btn-dl__text"><strong>Download for Android</strong><small>Latest version</small></span></a><a class="btn-dl btn-dl--windows" href="https://github.com/MelekhYomi/rhema-class-timer/releases/latest" rel="noopener"><span class="btn-dl__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 5.5l7.5-1v7H3zM11.5 4.35L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.35z"/></svg></span><span class="btn-dl__text"><strong>Download for Windows</strong><small>Latest version</small></span></a></div>
+        <p class="note"><button class="btn btn--small" type="button">Try again</button></p>
+      </div>
+    </section>
+    <section aria-labelledby="s3">
+      <h2 id="s3">App has no downloads yet</h2>
+      <div class="panel">
+        <h2>Download</h2>
+        <div class="state state--inline">
+          <div class="state__icon"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/></g></svg></div>
+          <h2>No downloads yet</h2>
+          <p>This app has not published a release. Check back soon, or open the project page on GitHub.</p>
+          <div class="state__actions"><a class="btn" href="https://github.com/MelekhYomi/rhema-class-timer" rel="noopener">Open on GitHub</a></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+<footer class="footer">
+  <div class="wrap footer__in">
+    <p>twiStore: our own apps for Android and Windows. Downloads come from GitHub Releases.</p>
+    <nav aria-label="Footer"><a href="index.html">Apps</a><a href="about.html">About and support</a></nav>
+  </div>
+</footer>
+</body>
+</html>

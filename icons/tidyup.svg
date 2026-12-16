@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="TidyUp">
+  <rect width="108" height="108" rx="24" fill="#12372A"/>
+  <path d="M36,35h36a4,4 0 0 1 0,8h-36a4,4 0 0 1 0,-8z" fill="#F2B544"/>
+  <path d="M36,49h24a4,4 0 0 1 0,8h-24a4,4 0 0 1 0,-8z" fill="#F4F1E8"/>
+  <path d="M36,63h14a4,4 0 0 1 0,8h-14a4,4 0 0 1 0,-8z" fill="#7FC8A9"/>
+  <path d="M59,67l6,6l11,-13" fill="none" stroke="#7FC8A9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

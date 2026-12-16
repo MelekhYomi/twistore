@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App – twiStore</title>
+<meta name="description" content="App details and downloads on twiStore.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="icons/twistore.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body data-page="app">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar__in">
+    <a class="logo" href="index.html" aria-label="twiStore home"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B3FD9"/><stop offset="1" stop-color="#C0507A"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M7 21a9 9 0 0 1 18 0z" fill="#fff"/><rect x="6" y="23.5" width="20" height="2.2" rx="1.1" fill="#fff" opacity=".7"/></svg><span>twiStore</span></a>
+    <form class="search" role="search" action="index.html" method="get">
+      <label class="sr" for="q">Search apps</label>
+      <svg class="ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></g></svg>
+      <input id="q" name="q" type="search" placeholder="Search apps" autocomplete="off">
+    </form>
+    <nav class="topnav" aria-label="Main">
+      <a href="index.html" aria-current="page">Apps</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+  <a class="crumb" href="index.html"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>All apps</a>
+  <div id="app-root" aria-busy="true" aria-live="polite">
+    <div class="hero">
+      <div class="skel skel--icon" style="width:80px;height:80px"></div>
+      <div><div class="skel skel--title"></div><div class="skel skel--line" style="margin-top:.6rem"></div></div>
+    </div>
+  </div>
+  <noscript><div class="state"><h2>JavaScript is off</h2><p>This page needs JavaScript to show downloads.</p></div></noscript>
+</div>
+</main>
+<footer class="footer">
+  <div class="wrap footer__in">
+    <p>twiStore: our own apps for Android and Windows. Downloads come from GitHub Releases.</p>
+    <nav aria-label="Footer"><a href="index.html">Apps</a><a href="about.html">About and support</a></nav>
+  </div>
+</footer>
+</body>
+</html>

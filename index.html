@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>twiStore: apps for Android and Windows</title>
+<meta name="description" content="Download our apps for Android and Windows from one place.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="icons/twistore.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body data-page="home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar__in">
+    <a class="logo" href="index.html" aria-label="twiStore home"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B3FD9"/><stop offset="1" stop-color="#C0507A"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M7 21a9 9 0 0 1 18 0z" fill="#fff"/><rect x="6" y="23.5" width="20" height="2.2" rx="1.1" fill="#fff" opacity=".7"/></svg><span>twiStore</span></a>
+    <form class="search" role="search" action="index.html" method="get">
+      <label class="sr" for="q">Search apps</label>
+      <svg class="ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></g></svg>
+      <input id="q" name="q" type="search" placeholder="Search apps" autocomplete="off">
+    </form>
+    <nav class="topnav" aria-label="Main">
+      <a href="index.html" aria-current="page">Apps</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+  <section class="intro">
+    <h1>Get the right app for your phone or laptop</h1>
+    <p class="lead">twiStore is our own shelf of apps. Open it on Android for the APK, or on Windows for the installer.</p>
+  </section>
+  <div class="toolbar">
+    <fieldset class="segmented">
+      <legend class="sr">Filter by platform</legend>
+      <label><input type="radio" name="platform" value="all" checked><span>All</span></label>
+      <label><input type="radio" name="platform" value="android"><span>Android</span></label>
+      <label><input type="radio" name="platform" value="windows"><span>Windows</span></label>
+    </fieldset>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </div>
+  <ul id="grid" class="grid" aria-label="Apps"></ul>
+  <div id="empty" class="state" hidden>
+    <div class="state__icon"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></g></svg></div>
+    <h2 id="empty-title">No apps found</h2>
+    <p id="empty-text">Check the spelling, try a shorter word, or show apps for every platform.</p>
+    <div class="state__actions"><button type="button" class="btn btn--brand" id="clear">Clear search and filter</button></div>
+  </div>
+  <noscript><div class="state"><h2>JavaScript is off</h2><p>twiStore needs JavaScript to list apps and find the latest version.</p></div></noscript>
+</div>
+</main>
+<footer class="footer">
+  <div class="wrap footer__in">
+    <p>twiStore: our own apps for Android and Windows. Downloads come from GitHub Releases.</p>
+    <nav aria-label="Footer"><a href="index.html">Apps</a><a href="about.html">About and support</a></nav>
+  </div>
+</footer>
+</body>
+</html>

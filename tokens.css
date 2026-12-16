@@ -1,0 +1,86 @@
+/* twiStore design tokens. Change colours, spacing and type here only. */
+:root {
+  color-scheme: light dark;
+
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Surfaces and text (light) */
+  --bg: #FBFAFE;
+  --surface: #FFFFFF;
+  --surface-2: #F2F0F9;
+  --bar-bg: rgba(251, 250, 254, .88);
+  --text: #1B1830;
+  --muted: #58546F;
+  --border: #E2DFEE;
+  --skel-hi: #E4E0F3;
+
+  /* Brand: twilight violet */
+  --brand: #5B3FD9;
+  --on-brand: #FFFFFF;
+  --brand-soft: #ECE8FF;
+  --brand-text: #4A2FC2;
+  --focus: #5B3FD9;
+  --hero-from: #ECE8FF;
+  --hero-to: #F7E9F0;
+
+  /* Platforms: white text on fills passes AA; *-text is for text on tints */
+  --android: #1B7A3A;
+  --android-text: #1B7A3A;
+  --android-tint: #E6F4EA;
+  --windows: #0A62C4;
+  --windows-text: #0A62C4;
+  --windows-tint: #E5F0FC;
+
+  --warn-bg: #FFF4DB;
+  --warn-text: #6B4200;
+
+  --shadow-1: 0 1px 2px rgba(27, 24, 48, .06), 0 2px 8px rgba(27, 24, 48, .05);
+  --shadow-2: 0 2px 4px rgba(27, 24, 48, .06), 0 14px 30px rgba(27, 24, 48, .12);
+
+  /* Radius */
+  --r-sm: 8px; --r-md: 14px; --r-lg: 22px; --r-pill: 999px;
+
+  /* Spacing */
+  --s-1: .25rem; --s-2: .5rem; --s-3: .75rem; --s-4: 1rem;
+  --s-5: 1.5rem; --s-6: 2rem; --s-7: 3rem; --s-8: 4.5rem;
+
+  /* Type scale */
+  --fs-xs: .8125rem; --fs-sm: .875rem; --fs-md: 1rem; --fs-lg: 1.1875rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: clamp(1.75rem, 1.2rem + 2.2vw, 2.5rem);
+  --fs-3xl: clamp(2.1rem, 1.4rem + 3.2vw, 3.5rem);
+
+  --wrap: 1120px;
+  --gutter: clamp(1rem, 4vw, 2rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121022;
+    --surface: #1B1830;
+    --surface-2: #26224A;
+    --bar-bg: rgba(18, 16, 34, .88);
+    --text: #EEEBFA;
+    --muted: #B3AECB;
+    --border: #322E55;
+    --skel-hi: #34305C;
+
+    --brand: #6A4FF0;
+    --brand-soft: #2A2352;
+    --brand-text: #C4B9FF;
+    --focus: #C4B9FF;
+    --hero-from: #2A2352;
+    --hero-to: #2D1D3A;
+
+    --android-text: #86DCA0;
+    --android-tint: #17301F;
+    --windows-text: #93C2FF;
+    --windows-tint: #13263F;
+
+    --warn-bg: #3A2C0E;
+    --warn-text: #FFD98A;
+
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, .35);
+    --shadow-2: 0 2px 4px rgba(0, 0, 0, .4), 0 14px 30px rgba(0, 0, 0, .45);
+  }
+}
