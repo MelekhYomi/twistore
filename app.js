@@ -187,6 +187,12 @@
       el('span', { class: 'btn-dl__text' }, el('strong', {}, `Download for ${PLAT[p].label}`), el('small', {}, sub)),
       match ? el('span', { class: 'btn-dl__match' }, 'This device') : null);
 
+  const apiFetch = async (url, opts) => {
+    const r = await fetch(url, opts);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  };
+
   const clean = (s) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]/g, '');
   function renderNotes(md, into) {
     let ul = null;
@@ -222,6 +228,33 @@
     const notesBody = el('div', { class: 'prose' });
     const notes = el('section', { class: 'panel', hidden: true }, el('h2', {}, 'What’s new'), notesBody);
 
+    /* Local files are served through the API so their storage path is never in the page. */
+    const downloadUrl = (p, href) => /^https?:\/\//i.test(href)
+      ? href
+      : `/api/download?id=${encodeURIComponent(app.id)}&p=${encodeURIComponent(p)}`;
+    const downloadBtn = (p, href, sub) => dlLink(p, downloadUrl(p, href), sub, p === dev);
+
+    const counts = el('span', { class: 'stats__counts' });
+    const likeBtn = el('button', { class: 'btn btn--small stats__like', type: 'button' }, '♥ Like');
+    const statsStrip = el('div', { class: 'stats', 'aria-label': 'App stats' }, counts, likeBtn);
+
+    const feedbackList = el('ul', { class: 'feedback-list' });
+    const fbName = el('input', { id: 'fb-name', name: 'name', type: 'text', placeholder: 'Your name (optional)', maxlength: '40' });
+    const fbRating = el('select', { id: 'fb-rating', name: 'rating' },
+      ['5', '4', '3', '2', '1'].map((n) => el('option', { value: n }, `${n} star${n === '1' ? '' : 's'}`)));
+    const fbText = el('textarea', { id: 'fb-text', name: 'text', rows: '3', placeholder: 'What do you think?', maxlength: '500', required: true });
+    const fbHoney = el('input', { class: 'sr', type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
+    const fbStatus = el('p', { class: 'note', role: 'status', 'aria-live': 'polite' });
+    const feedbackForm = el('form', { class: 'feedback-form' },
+      el('div', { class: 'feedback-form__row' },
+        el('label', { class: 'sr', for: 'fb-name' }, 'Name'), fbName,
+        el('label', { class: 'sr', for: 'fb-rating' }, 'Rating'), fbRating),
+      el('label', { class: 'sr', for: 'fb-text' }, 'Your feedback'), fbText,
+      fbHoney,
+      el('button', { class: 'btn btn--brand', type: 'submit' }, 'Send feedback'));
+    const feedbackPanel = el('section', { class: 'panel', hidden: true },
+      el('h2', {}, 'Feedback'), feedbackList, feedbackForm, fbStatus);
+
     const links = [];
     if (app.links && app.links.web) links.push(['Website', app.links.web]);
     if (app.links && app.links.docs) links.push(['Documentation', app.links.docs]);
@@ -231,7 +264,7 @@
       el('section', { class: 'hero' },
         el('img', { class: 'hero__icon', src: app.icon, alt: '', width: 112, height: 112 }),
         el('div', {}, el('h1', {}, app.name), el('p', { class: 'hero__tag' }, app.tagline)),
-        el('div', { class: 'hero__meta' }, pill, chips(app.tags))),
+        el('div', { class: 'hero__meta' }, pill, chips(app.tags), statsStrip)),
       el('div', { class: 'detail-grid' },
         el('section', { class: 'panel dl-panel', 'aria-labelledby': 'dl-h' }, el('h2', { id: 'dl-h' }, 'Download'), dlBody, note),
         el('div', { class: 'detail-body' },
@@ -239,7 +272,7 @@
             el('h2', {}, 'About this app'),
             el('div', { class: 'prose' }, app.description.split('\n').map((p) => el('p', {}, p))),
             el('ul', { class: 'linklist' }, links.map(([t, h]) => el('li', {}, el('a', { href: h, rel: 'noopener' }, t))))),
-          notes)));
+          notes, feedbackPanel)));
 
     /* Apps may ship a file hosted here as well as, or instead of, a GitHub release. */
     const local = app.downloads || {};
@@ -247,7 +280,7 @@
     const localBtn = (p) => {
       const f = local[p];
       const sub = [f.version ? `v${f.version}` : 'Local copy', fmtSize(f.size)].filter(Boolean).join(' · ');
-      return dlLink(p, f.url, sub, p === dev);
+      return downloadBtn(p, f.url, sub);
     };
     const localVersion = () => (local[localPlats[0]] || {}).version || 'Available now';
 
@@ -262,7 +295,7 @@
         pill.textContent = rel.version;
         dlBody.append(...order.map((p) => {
           const a = rel[p];
-          if (a) return dlLink(p, a.url, [PLAT[p].file, fmtSize(a.size)].filter(Boolean).join(' · '), p === dev);
+          if (a) return downloadBtn(p, a.url, [PLAT[p].file, fmtSize(a.size)].filter(Boolean).join(' · '));
           if (local[p]) return localBtn(p);
           return el('div', { class: 'btn-dl btn-dl--off', role: 'note' },
             el('span', { class: 'btn-dl__ico', html: ICON[p] }),
@@ -298,11 +331,77 @@
             el('div', { class: 'notice', role: 'alert' }, el('span', { html: ICON.alert }),
               el('div', {}, el('strong', {}, 'Could not load the latest version'),
                 el('p', {}, 'GitHub did not respond. These buttons open the latest release page, where you can pick the file.'))),
-            ...order.map((p) => dlLink(p, fallback, 'Latest version', p === dev)));
+            ...order.map((p) => downloadBtn(p, fallback, 'Latest version')));
           note.append(retry);
         }
       }
     };
+
+    /* Stats, likes and feedback are optional: hide them when the API is not configured. */
+    const likeKey = 'twistore:liked:' + app.id;
+    let liked = false;
+    try { liked = localStorage.getItem(likeKey) === '1'; } catch (e) { /* storage off */ }
+    likeBtn.disabled = liked;
+    if (liked) likeBtn.textContent = '♥ Liked';
+
+    const showStats = (s) => {
+      if (!s || s.unavailable) { statsStrip.hidden = true; feedbackPanel.hidden = true; return; }
+      statsStrip.hidden = false;
+      feedbackPanel.hidden = false;
+      counts.replaceChildren(
+        el('strong', {}, String(s.downloads)), el('span', {}, 'downloads'),
+        el('strong', {}, String(s.likes)), el('span', {}, 'likes'));
+      feedbackList.replaceChildren(...(s.feedback || []).map((f) =>
+        el('li', {},
+          el('div', { class: 'feedback-list__top' },
+            el('strong', {}, f.name),
+            el('span', { class: 'feedback-list__stars' }, '★'.repeat(f.rating) + '☆'.repeat(5 - f.rating))),
+          el('p', {}, f.text),
+          f.date ? el('small', {}, f.date) : null)));
+    };
+
+    apiFetch('/api/stats?id=' + encodeURIComponent(app.id)).then(showStats).catch(() => showStats(null));
+
+    likeBtn.addEventListener('click', async () => {
+      if (liked) return;
+      likeBtn.disabled = true;
+      try {
+        const r = await apiFetch('/api/like', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: app.id })
+        });
+        liked = true;
+        try { localStorage.setItem(likeKey, '1'); } catch (e) { /* ignore */ }
+        likeBtn.textContent = '♥ Liked';
+        const nums = counts.querySelectorAll('strong');
+        if (nums[1]) nums[1].textContent = String(r.likes);
+      } catch (e) {
+        likeBtn.disabled = false;
+        likeBtn.textContent = '♥ Try again';
+      }
+    });
+
+    feedbackForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      fbStatus.textContent = '';
+      const submit = $('button', feedbackForm);
+      submit.disabled = true;
+      try {
+        await apiFetch('/api/feedback', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: app.id, name: fbName.value, rating: fbRating.value,
+            text: fbText.value, website: fbHoney.value
+          })
+        });
+        fbText.value = ''; fbName.value = '';
+        fbStatus.textContent = 'Thanks — your feedback was saved.';
+        showStats(await apiFetch('/api/stats?id=' + encodeURIComponent(app.id)));
+      } catch (err) {
+        fbStatus.textContent = 'Could not save your feedback. Try again.';
+      } finally { submit.disabled = false; }
+    });
+
     done();
     paint();
   }
