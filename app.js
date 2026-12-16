@@ -257,7 +257,6 @@
 
     const links = [];
     if (app.links && app.links.web) links.push(['Website', app.links.web]);
-    if (app.links && app.links.docs) links.push(['Documentation', app.links.docs]);
 
     root.replaceChildren(
       el('section', { class: 'hero' },
