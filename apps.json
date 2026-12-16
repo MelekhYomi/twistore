@@ -23,7 +23,6 @@
       "platforms": ["android"],
       "tags": ["cleaner", "storage", "photos", "whatsapp", "privacy"],
       "links": {
-        "docs": "https://github.com/MelekhYomi/tidyup#readme"
       },
       "downloads": {
         "android": {
