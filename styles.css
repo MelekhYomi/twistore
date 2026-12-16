@@ -183,6 +183,9 @@ a:hover { text-decoration-thickness: 2px; }
 .feedback-form textarea { resize: vertical; }
 .feedback-form .btn { justify-self: start; }
 
+.screenshots-grid { display: grid; gap: var(--s-3); overflow: auto; }
+.screenshots-grid img { width: 100%; max-width: 280px; background: var(--surface-2); border-radius: var(--r-md); padding: var(--s-3); }
+
 /* ---------- About ---------- */
 .page { padding-block: clamp(1.5rem, 5vw, 3.5rem) var(--s-6); }
 .page h1 { margin: 0 0 var(--s-3); font-size: var(--fs-2xl); line-height: 1.1; letter-spacing: -.025em; }

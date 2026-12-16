@@ -255,6 +255,11 @@
     const feedbackPanel = el('section', { class: 'panel', hidden: true },
       el('h2', {}, 'Feedback'), feedbackList, feedbackForm, fbStatus);
 
+    /* Screenshots panel */
+    const screenshotsPanel = el('section', { class: 'panel', hidden: true },
+      el('h2', {}, 'Screenshots'),
+      el('div', { class: 'screenshots-grid' }));
+
     const links = [];
     if (app.links && app.links.web) links.push(['Website', app.links.web]);
 
@@ -270,7 +275,7 @@
             el('h2', {}, 'About this app'),
             el('div', { class: 'prose' }, app.description.split('\n').map((p) => el('p', {}, p))),
             el('ul', { class: 'linklist' }, links.map(([t, h]) => el('li', {}, el('a', { href: h, rel: 'noopener' }, t))))),
-          notes, feedbackPanel)));
+          notes, feedbackPanel, screenshotsPanel)));
 
     /* Apps may ship a file hosted here as well as, or instead of, a GitHub release. */
     const local = app.downloads || {};
@@ -356,6 +361,24 @@
             el('span', { class: 'feedback-list__stars' }, '★'.repeat(f.rating) + '☆'.repeat(5 - f.rating))),
           el('p', {}, f.text),
           f.date ? el('small', {}, f.date) : null)));
+    };
+
+    const showScreenshots = (s) => {
+      if (!s || s.length === 0) { screenshotsPanel.hidden = true; return; }
+      screenshotsPanel.hidden = false;
+      const grid = screenshotsPanel.querySelector('.screenshots-grid');
+      if (!grid) return;
+      grid.replaceChildren(
+        ...s.map((url) => {
+          const img = document.createElement('img');
+          img.src = url;
+          img.alt = 'App screenshot';
+          img.loading = 'lazy';
+          img.style.maxWidth = '100%';
+          img.style.height = 'auto';
+          img.style.borderRadius = 'var(--r-md)';
+          return img;
+        }));
     };
 
     apiFetch('/api/stats?id=' + encodeURIComponent(app.id)).then(showStats).catch(() => showStats(null));
