@@ -6,7 +6,7 @@ compatibility_date = "2024-11-01"
 # then paste the id it prints below.
 [[kv_namespaces]]
 binding = "DB"
-id = "PASTE_KV_NAMESPACE_ID_HERE"
+id = "08b800a73dee4b8ebb9e0fc83347227d"
 
 [vars]
 # Where the static site lives (no trailing slash). Used to build the links you send.
