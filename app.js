@@ -232,10 +232,9 @@
     const notesBody = el('div', { class: 'prose' });
     const notes = el('section', { class: 'panel', hidden: true }, el('h2', {}, 'What’s new'), notesBody);
 
-    /* Public apps ask for contact details once before the download buttons appear. */
-    const publicKey = 'twistore:public:' + app.id;
+    /* Public apps ask for contact details before the download buttons appear.
+       Nothing is remembered: every visit has to fill the form again. */
     let publicDone = false;
-    try { publicDone = localStorage.getItem(publicKey) === '1'; } catch (e) { /* storage off */ }
     const publicError = el('div', { class: 'notice notice--danger', role: 'alert', tabindex: '-1', hidden: true });
     const publicForm = el('form', { class: 'form', id: 'pub-form' },
       publicError,
@@ -266,7 +265,6 @@
           body: JSON.stringify({ appId: app.id, name, whatsapp: phone, email })
         });
         publicDone = true;
-        try { localStorage.setItem(publicKey, '1'); } catch (x) { /* ignore */ }
         applyGate();
       } catch (err) {
         publicError.textContent = 'Could not save your details. Check your connection and try again.';
