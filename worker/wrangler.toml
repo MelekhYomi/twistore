@@ -1,0 +1,26 @@
+name = "twistore-api"
+main = "index.js"
+compatibility_date = "2024-11-01"
+
+# Create the KV namespace with:  npx wrangler kv namespace create DB
+# then paste the id it prints below.
+[[kv_namespaces]]
+binding = "DB"
+id = "PASTE_KV_NAMESPACE_ID_HERE"
+
+[vars]
+# Where the static site lives (no trailing slash). Used to build the links you send.
+SITE_URL = "https://twistore.vercel.app"
+# Origin(s) allowed to call this API (comma separated, no path).
+ALLOWED_ORIGIN = "https://twistore.vercel.app"
+# Your WhatsApp number in international format, digits only. Requests are sent here.
+ADMIN_WHATSAPP = "2347068571873"
+# If people type 0801..., replace the leading 0 with this country code. Leave "" to require full international numbers.
+DEFAULT_COUNTRY_CODE = "234"
+# Private apps. The key is the app "id" in apps.json. The repo is never exposed to visitors.
+PRIVATE_APPS = '{"ecclessia":{"name":"Ecclessia","repo":"MelekhYomi/ecclessia-releases"}}'
+
+# Secrets (set with `npx wrangler secret put NAME`, never put them in this file):
+#   ADMIN_PASSWORD  - the password you type on admin.html
+#   SESSION_SECRET  - any long random string; signs admin sessions and download links
+#   GITHUB_TOKEN    - fine-grained token with read-only "Contents" access to the private release repos

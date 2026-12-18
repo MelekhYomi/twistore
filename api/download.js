@@ -1,6 +1,7 @@
-/* GET /api/download?id=app&p=platform — counts download and serves the file.
-   Also handles private app access via /api/private-download?id=app&p=platform&code=CODE&phone=PHONE */
-
+/* GET /api/download?id=app&p=platform
+   Public downloads only: counts the download, serves a local file when one is
+   listed in apps.json, otherwise redirects to the app's latest GitHub release.
+   Private apps are handled by the Cloudflare Worker (see PRIVATE-ACCESS.md). */
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -11,7 +12,37 @@ const TYPES = {
   windows: 'application/x-msdownload'
 };
 
-/* Serve download for both public and private apps */
+let releaseCache = { repo: '', at: 0, data: null };
+async function latest(repo) {
+  if (releaseCache.repo === repo && Date.now() - releaseCache.at < 600000) return releaseCache.data;
+  const r = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'twistore' }
+  });
+  if (!r.ok) return null;
+  const data = await r.json();
+  releaseCache = { repo, at: Date.now(), data };
+  return data;
+}
+
+/* Encrypted files are stored as: 12-byte IV | 16-byte auth tag | ciphertext */
+function decrypt(buf, keyB64) {
+  if (!keyB64) throw new Error('Missing FILE_ENCRYPTION_KEY');
+  const key = Buffer.from(keyB64, 'base64');
+  if (key.length !== 32) throw new Error('FILE_ENCRYPTION_KEY must be 32 bytes, base64');
+  const d = crypto.createDecipheriv('aes-256-gcm', key, buf.subarray(0, 12));
+  d.setAuthTag(buf.subarray(12, 28));
+  return Buffer.concat([d.update(buf.subarray(28)), d.final()]);
+}
+
+async function count(id) {
+  if (!configured()) return;
+  try {
+    const data = await read();
+    entry(data, id).downloads += 1;
+    await write(data);
+  } catch (error) { /* counting must never block a download */ }
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'GET') return res.status(405).end();
@@ -30,83 +61,31 @@ module.exports = async (req, res) => {
   }
   const app = apps.find((a) => a.id === id);
   if (!app || !app.platforms.includes(platform)) return res.status(404).end('App not found');
+  if (app.access === 'private') return res.status(403).end('This app needs a personal link. Request access from its page.');
 
-  /* Check if this is a private app download request with code */
-  const isPrivate = app.privacy === 'private';
+  await count(id);
 
-  if (isPrivate && req.query.code && req.query.phone) {
-    /* Private download: verify access code */
-    const code = req.query.code;
-    const phone = req.query.phone;
-
-    /* Generate expected code: sha256(phone + appId + secret) */
-    const secret = process.env.PRIVATE_DOWNLOAD_SECRET || 'twiStore-private';
-    const expectedCode = crypto
-      .createHash('sha256')
-      .update(phone + id + secret)
-      .digest('base64')
-      .slice(0, 80);
-
-    if (code !== expectedCode) {
-      return res.status(403).end('Access denied - invalid access code');
+  const local = app.downloads && app.downloads[platform];
+  if (local && local.url && !/^https?:\/\//i.test(local.url)) {
+    const file = path.join(__dirname, '..', local.url);
+    if (!fs.existsSync(file)) return res.status(503).end('This download is not available yet');
+    let buf = fs.readFileSync(file);
+    if (local.encrypted) {
+      try { buf = decrypt(buf, process.env.FILE_ENCRYPTION_KEY); }
+      catch (error) { return res.status(500).end('Could not decrypt the file'); }
     }
-
-    /* Code matches - serve the download file */
-    /* Try local file first */
-    const local = app.downloads && app.downloads[platform];
-    if (local && local.url && !/^https?:\/\//i.test(local.url)) {
-      const file = path.join(__dirname, '..', local.url);
-      if (fs.existsSync(file)) {
-        let buf = fs.readFileSync(file);
-        /* If encrypted, decrypt */
-        if (local.encrypted && process.env.FILE_ENCRYPTION_KEY) {
-          try {
-            const key = Buffer.from(process.env.FILE_ENCRYPTION_KEY, 'base64');
-            const iv = buf.subarray(0, 12);
-            const tag = buf.subarray(12, 28);
-            const data = buf.subarray(28);
-            const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
-            decipher.setAuthTag(tag);
-            buf = Buffer.concat([decipher.update(data), decipher.final()]);
-          } catch (e) { return res.status(500).end('Could not decrypt the file'); }
-        }
-        return send(res, buf, path.basename(file), platform);
-      }
-    }
-
-    /* If not local, redirect to GitHub release */
-    return res.redirect(302, `https://github.com/${app.repo}/releases/latest`);
-  } else {
-    /* Public app: count the download */
-    try {
-      entry(app.id).downloads += 1;
-      await write(apps);
-    } catch (error) { /* counting must never block a download */ }
-
-    /* Serve the download for public apps via GitHub release */
-    const rel = await fetch(`https://api.github.com/repos/${app.repo}/releases/latest`, {
-      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'twistore' }
-    });
-    if (rel && rel.ok) {
-      const data = await rel.json();
-      const assets = data.assets || [];
-      const asset = platform === 'android'
-        ? data.assets.find((a) => /\.apk$/i.test(a.name))
-        : data.assets.find((a) => /setup/i.test(a.name) && /\.exe$/i.test(a.name));
-      if (asset && asset.browser_download_url) {
-        return res.redirect(302, asset.browser_download_url);
-      }
-    }
-    return res.redirect(302, `https://github.com/${app.repo}/releases/latest`);
+    res.setHeader('Content-Type', TYPES[platform] || 'application/octet-stream');
+    res.setHeader('Content-Disposition', `attachment; filename="${path.basename(file)}"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Length', buf.length);
+    return res.end(buf);
   }
-};
 
-/* Helper: send file to browser */
-function send(res, buf, name, platform) {
-  res.setHeader('Content-Type', TYPES[platform] || 'application/octet-stream');
-  res.setHeader('Content-Disposition', `attachment; filename="${name}"`);
-  res.setHeader('Cache-Control', 'private, no-store');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Content-Length', buf.length);
-  res.end(buf);
-}
+  const rel = await latest(app.repo);
+  const assets = (rel && rel.assets) || [];
+  const asset = platform === 'android'
+    ? assets.find((a) => /\.apk$/i.test(a.name))
+    : assets.find((a) => /setup/i.test(a.name) && /\.exe$/i.test(a.name));
+  return res.redirect(302, (asset && asset.browser_download_url) ||
+    `https://github.com/${app.repo}/releases/latest`);
+};

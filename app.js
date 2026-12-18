@@ -14,6 +14,7 @@
     windows: svg('<path fill="currentColor" d="M3 5.5l7.5-1v7H3zM11.5 4.35L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.35z"/>'),
     search: svg(`<g ${stroke}><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></g>`),
     alert: svg(`<g ${stroke}><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></g>`),
+    lock: svg(`<g ${stroke}><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g>`),
     box: svg(`<g ${stroke}><path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/></g>`)
   };
   const PLAT = {
@@ -112,10 +113,12 @@
     el('li', { class: 'card' },
       el('img', { class: 'card__icon', src: app.icon, alt: '', width: 72, height: 72, loading: 'lazy' }),
       el('div', { class: 'card__body' },
-        el('h2', { class: 'card__name' }, el('a', { href: 'app.html?id=' + encodeURIComponent(app.id) }, app.name)),
+        el('h2', { class: 'card__name' }, el('a', { href: (app.access === 'private' ? 'request.html?id=' : 'app.html?id=') + encodeURIComponent(app.id) }, app.name)),
         el('p', { class: 'card__tag' }, app.tagline),
         chips(app.tags)),
-      el('div', { class: 'card__foot' }, app.platforms.map(badge)));
+      el('div', { class: 'card__foot' },
+        app.access === 'private' ? el('span', { class: 'badge badge--lock', html: ICON.lock + 'By request' }) : null,
+        app.platforms.map(badge)));
 
   async function initHome() {
     const grid = $('#grid'), empty = $('#empty'), status = $('#status'), q = $('#q');
@@ -217,17 +220,7 @@
     }
     const app = apps.find((a) => a.id === new URLSearchParams(location.search).get('id'));
     if (!app) { location.replace('404.html'); return; }
-
-    /* Privacy & access control */
-    const privacy = app.privacy || 'public';
-    const isPrivate = privacy === 'private';
-
-    /* Access request state */
-    const accessRequestId = 'twistore:access:' + app.id;
-    let requested = false;
-    try { requested = localStorage.getItem(accessRequestId) === '1'; } catch (e) { /* storage off */ }
-    let accessCode = '';
-    try { accessCode = localStorage.getItem('twistore:code:' + app.id) || ''; } catch (e) { /* storage off */ }
+    if (app.access === 'private') { location.replace('request.html?id=' + encodeURIComponent(app.id)); return; }
 
     document.title = `${app.name} – twiStore`;
     const dev = detectPlatform();
@@ -244,23 +237,7 @@
       ? href
       : `/api/download?id=${encodeURIComponent(app.id)}&p=${encodeURIComponent(p)}`;
 
-    /* Download button text/behaviour based on privacy */
-    const isPrivate = privacy === 'private';
-    let downloaded = false;
-    try { downloaded = localStorage.getItem('twistore:downloaded:' + app.id) === '1'; } catch (e) { /* storage off */ }
-
-    const downloadBtn = (p, href, sub) => {
-      if (isPrivate && !downloaded) {
-        /* Show access request form on first click */
-        return el('a', { class: 'btn-dl btn-dl--private', href: '#', rel: 'noopener' },
-          el('span', { class: 'btn-dl__ico', html: ICON.android }),
-          el('span', { class: 'btn-dl__text' }, el('strong', {}), ' Request Access'),
-          el('span', { class: 'btn-dl__match' }, ''));
-      } else {
-        /* Normal download after access granted */
-        return dlLink(p, downloadUrl(p, href), sub, p === dev);
-      }
-    };
+    const downloadBtn = (p, href, sub) => dlLink(p, downloadUrl(p, href), sub, p === dev);
 
     const counts = el('span', { class: 'stats__counts' });
     const likeBtn = el('button', { class: 'btn btn--small stats__like', type: 'button' }, '♥ Like');
@@ -283,35 +260,10 @@
     const feedbackPanel = el('section', { class: 'panel', hidden: true },
       el('h2', {}, 'Feedback'), feedbackList, feedbackForm, fbStatus);
 
-    /* Privacy & access state */
-    const privacy = app.privacy || 'public';
-    let accessGranted = false;
-    let grantedPhone = null;
-
-    /* Access request form (shown for private apps) */
-    const accessForm = el('section', { class: 'panel', hidden: true, 'aria-label': 'Access request' },
-      el('h2', {}, 'Request Access'),
-      el('p', {}, 'This app is privately hosted. Submit your details to request download access.'),
-      el('div', { class: 'access-form' },
-        el('div', { class: 'access-form__row' },
-          el('label', { class: 'sr', for: 'access-name' }, 'Name'), el('input', { id: 'access-name', name: 'name', type: 'text', placeholder: 'Your name', maxlength: '40' })),
-        el('div', { class: 'access-form__row' },
-          el('label', { class: 'sr', for: 'access-whatsapp' }, 'WhatsApp number'), el('input', { id: 'access-whatsapp', name: 'whatsapp', type: 'tel', placeholder: 'e.g. +1234567890', maxlength: '30' })),
-        el('div', { class: 'access-form__row' },
-          el('label', { class: 'sr', for: 'access-email' }, 'Email'), el('input', { id: 'access-email', name: 'email', type: 'email', placeholder: 'you@example.com', maxlength: '100' })),
-        el('div', { class: 'access-form__row' },
-          el('label', { class: 'sr', for: 'access-reason' }, 'Reason for requesting'), el('textarea', { id: 'access-reason', name: 'reason', rows: '3', placeholder: 'Why do you need this app?', maxlength: '300' }))),
-      el('button', { id: 'access-submit', class: 'btn btn--brand', type: 'submit' }, 'Submit Request'),
-      el('p', { id: 'access-status', class: 'note', role: 'status', 'aria-live': 'polite' }));
-
-    /* Access code verification form (shown after approval) */
-    const codeForm = el('section', { class: 'panel', hidden: true, 'aria-label': 'Code verification' },
-      el('h2', {}, 'Enter Access Code'),
-      el('p', {}, 'Enter the access code sent to your WhatsApp:'),
-      el('div', { class: 'code-form' },
-        el('input', { id: 'code-input', name: 'code', type: 'text', placeholder: 'Access code', maxlength: '30' }),
-        el('button', { id: 'code-submit', class: 'btn btn--brand', type: 'submit' }, 'Verify & Download')),
-      el('p', { id: 'code-status', class: 'note', role: 'status', 'aria-live': 'polite' }));
+    /* Screenshots panel */
+    const screenshotsPanel = el('section', { class: 'panel', hidden: true },
+      el('h2', {}, 'Screenshots'),
+      el('div', { class: 'screenshots-grid' }));
 
     const links = [];
     if (app.links && app.links.web) links.push(['Website', app.links.web]);
@@ -328,7 +280,7 @@
             el('h2', {}, 'About this app'),
             el('div', { class: 'prose' }, app.description.split('\n').map((p) => el('p', {}, p))),
             el('ul', { class: 'linklist' }, links.map(([t, h]) => el('li', {}, el('a', { href: h, rel: 'noopener' }, t))))),
-          notes, feedbackPanel, screenshotsPanel, accessForm, codeForm));
+          notes, feedbackPanel, screenshotsPanel)));
 
     /* Apps may ship a file hosted here as well as, or instead of, a GitHub release. */
     const local = app.downloads || {};
@@ -392,85 +344,6 @@
         }
       }
     };
-    
-    /* --- Access form display logic --- */
-    const showAccessForm = () => {
-      accessForm.hidden = false;
-      codeForm.hidden = true;
-      /* If privacy is public, still show the normal download button */
-      if (privacy === 'public') {
-        accessForm.hidden = true;
-      }
-    };
-    const showCodeForm = () => {
-      accessForm.hidden = true;
-      codeForm.hidden = false;
-    };
-    const hideForms = () => {
-      accessForm.hidden = true;
-      codeForm.hidden = true;
-    };
-    
-    /* Initialize form display on page load */
-    if (isPrivate) {
-      showAccessForm();
-    } else {
-      hideForms();
-    }
-    
-    /* Access request form submission */
-    accessForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const name = $('#access-name')?.value || '';
-      const whatsapp = $('#access-whatsapp')?.value || '';
-      const email = $('#access-email')?.value || '';
-      const reason = $('#access-reason')?.value || '';
-      const submit = $('button', accessForm);
-      submit.disabled = true;
-      try {
-        const r = await apiFetch('/api/request-access', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ appId: app.id, name, whatsapp, email })
-        });
-        if (r.ok && r.code) {
-          /* Request submitted - show waiting message */
-          $('#access-status')?.textContent = 'Request submitted. Waiting for developer approval.';
-          /* TODO: In a real implementation, the developer would grant access
-             via the admin panel or GitHub editing. For now, we'll simulate:
-             After developer grants, the code form appears. */
-          showCodeForm();
-        } else {
-          $('#access-status')?.textContent = 'Could not submit request. Try again.';
-        }
-      } catch (err) {
-        $('#access-status')?.textContent = 'Error submitting request.';
-      } finally { submit.disabled = false; }
-    });
-
-    /* Code verification form submission */
-    codeForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const code = $('#code-input')?.value || '';
-      const submit = $('button', codeForm);
-      submit.disabled = true;
-      try {
-        const r = await apiFetch('/api/check-access?id=' + encodeURIComponent(app.id) + '&code=' + code);
-        if (r.valid && r.granted) {
-          /* Access granted - mark as downloaded and show success */
-          try { localStorage.setItem('twistore:downloaded:' + app.id, '1'); } catch (e) { /* ignore */ }
-          $('#code-status')?.textContent = 'Access granted! Download starting...';
-          /* Trigger the actual download after a short delay */
-          setTimeout(() => {
-            /* Submit a download request that will be verified server-side */
-            window.location.href = '/api/private-download?id=' + encodeURIComponent(app.id) + '&p=' + (app.platforms.includes('android') ? 'android' : 'windows');
-          }, 2000);
-        } else {
-          $('#code-status')?.textContent = r.message || 'Invalid access code. Please try again.';
-        }
-      } catch (err) {
-        $('#code-status')?.textContent = 'Error verifying code. Try again.';
-      } finally { submit.disabled = false; }
-    });
 
     /* Stats, likes and feedback are optional: hide them when the API is not configured. */
     const likeKey = 'twistore:liked:' + app.id;
@@ -514,6 +387,7 @@
     };
 
     apiFetch('/api/stats?id=' + encodeURIComponent(app.id)).then(showStats).catch(() => showStats(null));
+    showScreenshots(app.screenshots);
 
     likeBtn.addEventListener('click', async () => {
       if (liked) return;

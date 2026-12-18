@@ -84,3 +84,11 @@
     --shadow-2: 0 2px 4px rgba(0, 0, 0, .4), 0 14px 30px rgba(0, 0, 0, .45);
   }
 }
+
+/* Error colours */
+:root { --danger-bg: #FDECEC; --danger-text: #9B1C1C; }
+@media (prefers-color-scheme: dark) { :root { --danger-bg: #3A1620; --danger-text: #FFB4B4; } }
+
+/* Error colours */
+:root { --danger-bg: #FDECEC; --danger-text: #9B1C1C; }
+@media (prefers-color-scheme: dark) { :root { --danger-bg: #3A1620; --danger-text: #FFB4B4; } }

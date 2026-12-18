@@ -11,8 +11,17 @@
       "tags": ["timer", "classroom", "recording"],
       "links": {
         "docs": "https://github.com/MelekhYomi/rhema-class-timer#readme"
-      },
-      "privacy": "public"
+      }
+    },
+    {
+      "id": "ecclessia",
+      "name": "Ecclessia",
+      "tagline": "Church media software, shared by request.",
+      "description": "Ecclessia is church media software.\nIt is a private app: request access and, once approved, you will get a personal download link on WhatsApp.",
+      "icon": "icons/ecclessia.svg",
+      "access": "private",
+      "platforms": ["windows"],
+      "tags": ["church", "media", "bible"]
     },
     {
       "id": "tidyup",
@@ -23,17 +32,7 @@
       "repo": "MelekhYomi/tidyup",
       "platforms": ["android"],
       "tags": ["cleaner", "storage", "photos", "whatsapp", "privacy"],
-      "links": {
-      },
-      "screenshots": [],
-      "downloads": {
-        "android": {
-          "url": "downloads/TidyUp-0.4.0.apk",
-          "version": "0.4.0",
-          "size": 43543937
-        }
-      },
-      "privacy": "private"
+      "screenshots": []
     }
   ]
 }

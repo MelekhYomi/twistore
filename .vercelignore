@@ -3,3 +3,5 @@
 *.log
 .DS_Store
 Thumbs.db
+Use to update app fully/
+.env.example

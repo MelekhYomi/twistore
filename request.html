@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request access – twiStore</title>
+<meta name="description" content="Request access to a private app on twiStore.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="icons/twistore.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<script src="config.js"></script>
+<script src="gate.js" defer></script>
+</head>
+<body data-page="request">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar__in">
+    <a class="logo" href="index.html" aria-label="twiStore home"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B3FD9"/><stop offset="1" stop-color="#C0507A"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M7 21a9 9 0 0 1 18 0z" fill="#fff"/><rect x="6" y="23.5" width="20" height="2.2" rx="1.1" fill="#fff" opacity=".7"/></svg><span>twiStore</span></a>
+    <form class="search" role="search" action="index.html" method="get">
+      <label class="sr" for="q">Search apps</label>
+      <svg class="ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></g></svg>
+      <input id="q" name="q" type="search" placeholder="Search apps" autocomplete="off">
+    </form>
+    <nav class="topnav" aria-label="Main">
+      <a href="index.html" aria-current="page">Apps</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="wrap page narrow">
+  <a class="crumb" href="index.html"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>All apps</a>
+  <div class="appline">
+    <img id="app-icon" class="appline__icon" alt="" width="64" height="64">
+    <div><p class="appline__name" id="app-name"></p><p class="note" id="app-tag" style="margin:0"></p></div>
+    <span class="badge badge--lock"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g></svg>Private</span>
+  </div>
+
+  <section id="req-form-wrap">
+    <h1>Request access</h1>
+    <p class="lead">This app is private. Tell us who you are. If your request is approved, we will send you a personal download link on WhatsApp.</p>
+    <form id="req-form" class="form" novalidate>
+      <div id="req-error" class="notice notice--danger" role="alert" tabindex="-1" hidden></div>
+      <div class="field"><label for="f-name">Full name</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
+      <div class="field"><label for="f-phone">WhatsApp number</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+234 801 234 5678" required aria-describedby="f-phone-h"><p class="hint" id="f-phone-h">Include the country code. Your link will only open with this number.</p></div>
+      <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+      <div id="req-platform"></div>
+      <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <button class="btn btn--brand btn--block" type="submit" id="req-submit">Request access</button>
+    </form>
+  </section>
+
+  <section id="req-done" hidden>
+    <div class="state">
+      <div class="state__icon"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h1 id="req-done-h" tabindex="-1">Request saved</h1>
+      <p>Send it to us on WhatsApp so we see it straight away. The message is already written for you.</p>
+      <div class="state__actions">
+        <a id="wa-send" class="btn btn--brand" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <button id="copy-msg" class="btn" type="button">Copy message</button>
+      </div>
+      <ol class="steps">
+        <li>Tap Send on WhatsApp, then send the message.</li>
+        <li>Wait for approval. We will reply on WhatsApp.</li>
+        <li>Open the personal link we send, on the same WhatsApp number, and enter your access code.</li>
+      </ol>
+      <p class="reqid">Request ID: <span id="req-id"></span></p>
+    </div>
+  </section>
+  <noscript><div class="state"><h2>JavaScript is off</h2><p>This form needs JavaScript.</p></div></noscript>
+</div>
+</main>
+<footer class="footer">
+  <div class="wrap footer__in">
+    <p>twiStore: our own apps for Android and Windows. Pick your device and download.</p>
+    <nav aria-label="Footer"><a href="index.html">Apps</a><a href="about.html">About and support</a></nav>
+  </div>
+</footer>
+</body>
+</html>
