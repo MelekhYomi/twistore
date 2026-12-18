@@ -97,6 +97,14 @@ gradlew.bat :app:assembleDebug
 
 The APK lands in `android/app/build/outputs/apk/debug/app-debug.apk`. `local.properties` holds the SDK path and is not committed.
 
+Release builds are signed with `android/keystore/twistore-release.jks`; the passwords are in `android/keystore.properties`. Both are git-ignored. **Back them up somewhere safe**: an update can only install over the old app if it is signed with the same key. Build one with:
+
+```
+gradlew.bat :app:assembleRelease
+```
+
+It lands in `android/app/build/outputs/apk/release/app-release.apk`. Copy it to `downloads/twistore.apk` and update the size in `apps.json`.
+
 ## Screens
 
 | File | Screen |
