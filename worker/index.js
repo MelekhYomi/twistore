@@ -211,7 +211,8 @@ async function adminApprove(env, req) {
   if (!r) return fail(env, req, 404, 'Request not found.');
   if (r.grantId) { const old = await getGrant(env, r.grantId); if (old) { old.revoked = true; await putGrant(env, old); } }
   const days = Math.min(Math.max(parseInt(b.days, 10) || 7, 1), 90);
-  const maxDownloads = Math.min(Math.max(parseInt(b.maxDownloads, 10) || 3, 1), 20);
+  /* One code = one download. */
+  const maxDownloads = 1;
   const code = makeCode(), salt = rand(8), tokenId = rand(18);
   const g = { tokenId, reqId: r.id, appId: r.appId, name: r.name, phone: r.phone, phoneKey: last10(r.phone), salt, codeHash: await sha256(salt + normCode(code)),
     createdAt: Date.now(), expiresAt: Date.now() + days * 86400000, maxDownloads, downloads: 0, attempts: 0, locked: false, revoked: false };
@@ -220,7 +221,7 @@ async function adminApprove(env, req) {
   await env.DB.put('req:' + r.id, JSON.stringify(r));
   const link = `${env.SITE_URL}/get.html?t=${tokenId}`;
   const appName = apps(env)[r.appId]?.name || 'the app';
-  const message = `Hello ${r.name.split(' ')[0]}, your access to ${appName} is ready.\n\nOpen this link on this WhatsApp number:\n${link}\n\nAccess code: ${code}\n\nYou will be asked for the code and your WhatsApp number. The link works for ${days} days and ${maxDownloads} downloads. Please do not share it.`;
+  const message = `Hello ${r.name.split(' ')[0]}, your access to ${appName} is ready.\n\nOpen this link on this WhatsApp number:\n${link}\n\nAccess code: ${code}\n\nYou will be asked for the code and your WhatsApp number. The link works for ${days} days and allows one download. Please do not share it.`;
   return reply(env, req, { link, code, days, maxDownloads, message, waLink: `https://wa.me/${r.phone}?text=${encodeURIComponent(message)}` });
 }
 

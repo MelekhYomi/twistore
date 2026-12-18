@@ -72,11 +72,10 @@
   function item(r) {
     const [label, tone] = pillFor(r);
     const [dLabel, days] = select('Valid for (days)', [1, 3, 7, 14, 30], 7);
-    const [nLabel, dls] = select('Downloads', [1, 2, 3, 5, 10], 3);
     const approve = el('button', { class: 'btn btn--brand btn--small', type: 'button' }, r.grantId ? 'Create new link and code' : 'Approve and create link');
     approve.addEventListener('click', async () => {
       approve.disabled = true;
-      const res = await api('/api/admin/approve', { id: r.id, days: days.value, maxDownloads: dls.value });
+      const res = await api('/api/admin/approve', { id: r.id, days: days.value });
       approve.disabled = false;
       if (!res.ok) { status.textContent = res.data.error || 'Could not create access.'; return; }
       showResult(r, res.data); load();
@@ -99,7 +98,7 @@
         el('div', {}, el('dt', {}, 'WhatsApp'), el('dd', {}, '+' + r.phone)),
         el('div', {}, el('dt', {}, 'Email'), el('dd', {}, r.email)),
         el('div', {}, el('dt', {}, 'Requested'), el('dd', {}, new Date(r.createdAt).toLocaleString()))),
-      el('div', { class: 'req__actions' }, dLabel, nLabel, approve,
+      el('div', { class: 'req__actions' }, dLabel, el('span', { class: 'inline' }, 'Downloads', el('strong', {}, '1 per code')), approve,
         r.status === 'pending' ? act('Deny', '/api/admin/deny', `Deny ${r.name}?`) : null,
         canCancel ? act('Cancel access', '/api/admin/revoke', `Cancel access for ${r.name}? Their link will stop working.`) : null));
   }
