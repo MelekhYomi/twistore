@@ -232,6 +232,48 @@
     const notesBody = el('div', { class: 'prose' });
     const notes = el('section', { class: 'panel', hidden: true }, el('h2', {}, 'What’s new'), notesBody);
 
+    /* Public apps ask for contact details once before the download buttons appear. */
+    const publicKey = 'twistore:public:' + app.id;
+    let publicDone = false;
+    try { publicDone = localStorage.getItem(publicKey) === '1'; } catch (e) { /* storage off */ }
+    const publicError = el('div', { class: 'notice notice--danger', role: 'alert', tabindex: '-1', hidden: true });
+    const publicForm = el('form', { class: 'form', id: 'pub-form' },
+      publicError,
+      el('div', { class: 'field' }, el('label', { for: 'pub-name' }, 'Full name'),
+        el('input', { id: 'pub-name', name: 'name', type: 'text', autocomplete: 'name', required: true })),
+      el('div', { class: 'field' }, el('label', { for: 'pub-phone' }, 'WhatsApp number'),
+        el('input', { id: 'pub-phone', name: 'phone', type: 'tel', inputmode: 'tel', autocomplete: 'tel', placeholder: '+234 801 234 5678', required: true })),
+      el('div', { class: 'field' }, el('label', { for: 'pub-email' }, 'Email'),
+        el('input', { id: 'pub-email', name: 'email', type: 'email', autocomplete: 'email', required: true })),
+      el('button', { class: 'btn btn--brand btn--block', type: 'submit' }, 'Continue to download'));
+    const publicBox = el('section', { 'aria-label': 'Before you download' },
+      el('p', {}, 'Tell us who you are and the download buttons will appear.'),
+      publicForm);
+    const applyGate = () => { publicBox.hidden = publicDone; dlBody.hidden = !publicDone; };
+
+    publicForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      publicError.hidden = true;
+      const name = $('#pub-name').value, phone = $('#pub-phone').value, email = $('#pub-email').value;
+      if (name.trim().length < 2) { publicError.textContent = 'Enter your name.'; publicError.hidden = false; return; }
+      if (phone.replace(/\D/g, '').length < 8) { publicError.textContent = 'Enter your WhatsApp number with the country code.'; publicError.hidden = false; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { publicError.textContent = 'Enter a valid email address.'; publicError.hidden = false; return; }
+      const btn = $('button', publicForm);
+      btn.disabled = true;
+      try {
+        await apiFetch('/api/public-request', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ appId: app.id, name, whatsapp: phone, email })
+        });
+        publicDone = true;
+        try { localStorage.setItem(publicKey, '1'); } catch (x) { /* ignore */ }
+        applyGate();
+      } catch (err) {
+        publicError.textContent = 'Could not save your details. Check your connection and try again.';
+        publicError.hidden = false;
+      } finally { btn.disabled = false; }
+    });
+
     /* Local files are served through the API so their storage path is never in the page. */
     const downloadUrl = (p, href) => /^https?:\/\//i.test(href)
       ? href
@@ -274,7 +316,7 @@
         el('div', {}, el('h1', {}, app.name), el('p', { class: 'hero__tag' }, app.tagline)),
         el('div', { class: 'hero__meta' }, pill, chips(app.tags), statsStrip)),
       el('div', { class: 'detail-grid' },
-        el('section', { class: 'panel dl-panel', 'aria-labelledby': 'dl-h' }, el('h2', { id: 'dl-h' }, 'Download'), dlBody, note),
+        el('section', { class: 'panel dl-panel', 'aria-labelledby': 'dl-h' }, el('h2', { id: 'dl-h' }, 'Download'), publicBox, dlBody, note),
         el('div', { class: 'detail-body' },
           el('section', { class: 'panel' },
             el('h2', {}, 'About this app'),
@@ -429,6 +471,7 @@
       } finally { submit.disabled = false; }
     });
 
+    applyGate();
     done();
     paint();
   }
