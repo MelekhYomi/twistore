@@ -1,5 +1,6 @@
 .vercel/
 downloads/*.apk
+!downloads/thebank.apk
 node_modules/
 *.log
 .DS_Store

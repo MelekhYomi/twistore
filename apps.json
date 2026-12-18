@@ -24,6 +24,23 @@
       "tags": ["church", "media", "bible"]
     },
     {
+      "id": "thebank",
+      "name": "TheBank",
+      "tagline": "All your banks. One app.",
+      "description": "TheBank brings your accounts together in one place.\nSee every balance side by side, move money to another TheBank user or a bank account, and request what you are owed.\nThis is the Android app. Windows and iPhone versions are on the way.",
+      "icon": "icons/thebank.png",
+      "repo": "MelekhYomi/thebank",
+      "platforms": ["android"],
+      "tags": ["banking", "finance", "payments"],
+      "downloads": {
+        "android": {
+          "url": "downloads/thebank.apk",
+          "version": "1.3",
+          "size": 4753663
+        }
+      }
+    },
+    {
       "id": "tidyup",
       "name": "TidyUp",
       "tagline": "Frees up space by finding duplicates, similar photos and WhatsApp clutter.",
