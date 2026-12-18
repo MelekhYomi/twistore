@@ -219,7 +219,7 @@ async function adminApprove(env, req) {
   await putGrant(env, g);
   r.status = 'approved'; r.grantId = tokenId;
   await env.DB.put('req:' + r.id, JSON.stringify(r));
-  const link = `${env.SITE_URL}/get.html?t=${tokenId}`;
+  const link = `${env.SITE_URL}/get?t=${tokenId}`;
   const appName = apps(env)[r.appId]?.name || 'the app';
   const message = `Hello ${r.name.split(' ')[0]}, your access to ${appName} is ready.\n\nOpen this link on this WhatsApp number:\n${link}\n\nAccess code: ${code}\n\nYou will be asked for the code and your WhatsApp number. The link works for ${days} days and allows one download. Please do not share it.`;
   return reply(env, req, { link, code, days, maxDownloads, message, waLink: `https://wa.me/${r.phone}?text=${encodeURIComponent(message)}` });

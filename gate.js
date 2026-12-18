@@ -1,4 +1,4 @@
-/* twiStore private access: request form (request.html) and unlock page (get.html). */
+/* twiStore private access: request form (request) and unlock page (get). */
 (() => {
   'use strict';
   const API = ((window.TWISTORE || {}).API || '').replace(/\/$/, '');
@@ -45,12 +45,12 @@
   };
   window.TW = { API, el, call, copy, fmtDate, fmtSize, $ };
 
-  /* ---------- request.html ---------- */
+  /* ---------- request ---------- */
   async function initRequest() {
     const id = new URLSearchParams(location.search).get('id');
     let app;
     try { app = (await (await fetch('apps.json')).json()).apps.find((a) => a.id === id && a.access === 'private'); } catch (e) { /* handled below */ }
-    if (!app) { location.replace('404.html'); return; }
+    if (!app) { location.replace('404'); return; }
 
     document.title = `Request access to ${app.name} – twiStore`;
     $('#app-icon').src = app.icon;
@@ -91,7 +91,7 @@
     });
   }
 
-  /* ---------- get.html ---------- */
+  /* ---------- get ---------- */
   async function initGet() {
     const t = new URLSearchParams(location.search).get('t');
     const checking = $('#g-checking'), formBox = $('#g-form'), bad = $('#g-bad'), done = $('#g-done');

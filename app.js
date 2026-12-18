@@ -113,7 +113,7 @@
     el('li', { class: 'card' },
       el('img', { class: 'card__icon', src: app.icon, alt: '', width: 72, height: 72, loading: 'lazy' }),
       el('div', { class: 'card__body' },
-        el('h2', { class: 'card__name' }, el('a', { href: (app.access === 'private' ? 'request.html?id=' : 'app.html?id=') + encodeURIComponent(app.id) }, app.name)),
+        el('h2', { class: 'card__name' }, el('a', { href: (app.access === 'private' ? 'request?id=' : 'app?id=') + encodeURIComponent(app.id) }, app.name)),
         el('p', { class: 'card__tag' }, app.tagline),
         chips(app.tags)),
       el('div', { class: 'card__foot' },
@@ -219,8 +219,8 @@
       root.replaceChildren(box); done(); return;
     }
     const app = apps.find((a) => a.id === new URLSearchParams(location.search).get('id'));
-    if (!app) { location.replace('404.html'); return; }
-    if (app.access === 'private') { location.replace('request.html?id=' + encodeURIComponent(app.id)); return; }
+    if (!app) { location.replace('404'); return; }
+    if (app.access === 'private') { location.replace('request?id=' + encodeURIComponent(app.id)); return; }
 
     document.title = `${app.name} – twiStore`;
     const dev = detectPlatform();
