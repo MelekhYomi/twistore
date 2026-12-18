@@ -11,7 +11,8 @@
       "tags": ["timer", "classroom", "recording"],
       "links": {
         "docs": "https://github.com/MelekhYomi/rhema-class-timer#readme"
-      }
+      },
+      "privacy": "public"
     },
     {
       "id": "tidyup",
@@ -31,7 +32,8 @@
           "version": "0.4.0",
           "size": 43543937
         }
-      }
+      },
+      "privacy": "private"
     }
   ]
 }
