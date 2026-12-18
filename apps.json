@@ -24,6 +24,23 @@
       "tags": ["church", "media", "bible"]
     },
     {
+      "id": "twistore",
+      "name": "twiStore",
+      "tagline": "The app store itself, on your phone.",
+      "description": "twiStore for Android keeps the whole app shelf in your pocket.\nBrowse every app, read what it does, and download the Android builds right from your phone.\nPrivate apps open their request page, so you can ask for access without leaving the app.",
+      "icon": "icons/twistore.svg",
+      "repo": "MelekhYomi/twistore",
+      "platforms": ["android"],
+      "tags": ["store", "apps"],
+      "downloads": {
+        "android": {
+          "url": "downloads/twistore.apk",
+          "version": "1.0",
+          "size": 13785
+        }
+      }
+    },
+    {
       "id": "thebank",
       "name": "TheBank",
       "tagline": "All your banks. One app.",

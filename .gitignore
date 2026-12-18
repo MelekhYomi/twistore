@@ -1,8 +1,13 @@
 .vercel/
 downloads/*.apk
 !downloads/thebank.apk
+!downloads/twistore.apk
 node_modules/
 *.log
 .DS_Store
 Thumbs.db
 Use to update app fully/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

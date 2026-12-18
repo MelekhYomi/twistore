@@ -85,6 +85,18 @@ If the request fails (offline, or GitHub's limit of 60 requests an hour per visi
 
 Download buttons point at `/api/download?id=...&p=...`. That function counts the download, serves a locally listed file if there is one, and otherwise redirects to the GitHub asset. Private apps are refused there; they use the Worker.
 
+## Android app
+
+`android/` is a small WebView app for twiStore itself (package `com.twistore.app`, no libraries). It opens the live store, keeps twiStore and worker pages inside the app, opens WhatsApp links in WhatsApp, and hands APK downloads to Android's DownloadManager.
+
+Build it from the `android` folder (JDK 17+ and Android SDK 34 needed):
+
+```
+gradlew.bat :app:assembleDebug
+```
+
+The APK lands in `android/app/build/outputs/apk/debug/app-debug.apk`. `local.properties` holds the SDK path and is not committed.
+
 ## Screens
 
 | File | Screen |
