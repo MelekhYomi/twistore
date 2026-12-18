@@ -13,6 +13,9 @@
   "redirects": [
     { "source": "/:path(.*)\\.html", "destination": "/404", "permanent": false }
   ],
+  "functions": {
+    "api/download.js": { "includeFiles": "downloads/**" }
+  },
   "headers": [
     {
       "source": "/downloads/:path*",
